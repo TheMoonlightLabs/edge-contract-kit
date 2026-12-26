@@ -1,0 +1,15 @@
+{
+  "name": "edge-contract-kit",
+  "version": "1.0.0",
+  "description": "Zero-dependency ES-module JSON Schema validator, Cloudflare Worker API, and interactive playground.",
+  "type": "module",
+  "main": "./src/validator.mjs",
+  "exports": {
+    ".": "./src/validator.mjs",
+    "./worker": "./src/worker.mjs"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT"
+}
