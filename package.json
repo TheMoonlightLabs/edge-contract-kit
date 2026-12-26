@@ -3,6 +3,15 @@
   "version": "1.0.0",
   "description": "Zero-dependency ES-module JSON Schema validator, Cloudflare Worker API, and interactive playground.",
   "type": "module",
+  "repository": "https://github.com/TheMoonlightLabs/edge-contract-kit",
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "src/",
+    "docs/",
+    "README.md"
+  ],
   "main": "./src/validator.mjs",
   "exports": {
     ".": "./src/validator.mjs",
