@@ -189,7 +189,10 @@ function matchesType(value, expectedType) {
   return getJsonType(value) === expectedType;
 }
 
-function deepEqual(a, b) {
+function deepEqual(a, b, depth = 0) {
+  if (depth > 64) {
+    throw new SchemaError("Comparison depth exceeded maximum of 64");
+  }
   if (a === b) {
     return true;
   }
@@ -206,7 +209,7 @@ function deepEqual(a, b) {
       return false;
     }
     for (let i = 0; i < a.length; i += 1) {
-      if (!deepEqual(a[i], b[i])) {
+      if (!deepEqual(a[i], b[i], depth + 1)) {
         return false;
       }
     }
@@ -366,8 +369,17 @@ function validateNode(schema, data, path, errors, depth, maxDepth) {
     if (Object.hasOwn(schema, "pattern")) {
       let regex;
       if (schema.pattern instanceof RegExp) {
-        regex = schema.pattern;
+        if (schema.pattern.source.length > 512) {
+          throw new SchemaError("Keyword 'pattern' exceeds maximum length of 512");
+        }
+        regex = new RegExp(schema.pattern.source, schema.pattern.flags.replace(/[gy]/g, ""));
       } else if (typeof schema.pattern === "string") {
+        if (schema.pattern.length > 512) {
+          throw new SchemaError("Keyword 'pattern' exceeds maximum length of 512");
+        }
+        if (/(\+|\*|\{\d+,?\d*\})\s*\)[\+\*\{]/.test(schema.pattern)) {
+          throw new SchemaError("Unsafe nested quantifier in 'pattern' regex");
+        }
         try {
           regex = new RegExp(schema.pattern);
         } catch (err) {
