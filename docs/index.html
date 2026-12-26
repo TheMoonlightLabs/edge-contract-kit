@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>edge-contract-kit — JSON Schema Playground</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-alt: #182032;
+      --border: #27324a;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --ok-bg: rgba(34, 197, 94, 0.12);
+      --err: #ef4444;
+      --err-bg: rgba(239, 68, 68, 0.12);
+      --warn: #f59e0b;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    select, input[type="url"], button {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      padding: 0.45rem 0.75rem;
+    }
+
+    input[type="url"] {
+      min-width: 240px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #06121f;
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    main {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 1.25rem 1.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+    }
+
+    .mode-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.875rem;
+    }
+
+    .mode-options label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 0.9rem;
+      background: var(--panel-alt);
+      border-bottom: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 0.4rem;
+    }
+
+    .card-actions button {
+      padding: 0.25rem 0.55rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 340px;
+      resize: vertical;
+      border: 0;
+      outline: none;
+      padding: 0.9rem;
+      background: var(--panel);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+
+    .status-banner {
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .status-banner.valid {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: var(--ok-bg);
+    }
+
+    .status-banner.invalid {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: var(--err-bg);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge.ok {
+      background: var(--ok);
+      color: #051b0d;
+    }
+
+    .badge.err {
+      background: var(--err);
+      color: #fff;
+    }
+
+    .meta {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.6rem 0.9rem;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--panel-alt);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    td.mono {
+      font-family: var(--mono);
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    td.kw {
+      font-family: var(--mono);
+      color: var(--warn);
+      white-space: nowrap;
+    }
+
+    .empty-state {
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    pre.curl-box {
+      margin: 0;
+      padding: 0.85rem;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      overflow-x: auto;
+      color: #cbd5e1;
+      background: #090d14;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>edge-contract-kit</h1>
+      <p>Zero-dependency JSON Schema validator &amp; Cloudflare Worker contract playground</p>
+    </div>
+    <div class="toolbar">
+      <label for="presetSelect" class="meta">Preset:</label>
+      <select id="presetSelect">
+        <option value="user">User Registration</option>
+        <option value="webhook">Webhook Event</option>
+        <option value="order">E-Commerce Order</option>
+        <option value="notification">Polymorphic Notification (oneOf)</option>
+      </select>
+      <button id="validateBtn" class="primary" type="button">Validate</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="mode-bar">
+      <div class="mode-options">
+        <label>
+          <input type="radio" name="mode" value="local" checked />
+          Local Browser Validator (<code>validator.mjs</code>)
+        </label>
+        <label>
+          <input type="radio" name="mode" value="remote" />
+          Remote Worker (<code>POST /validate</code>)
+        </label>
+        <input
+          id="workerUrl"
+          type="url"
+          placeholder="https://edge-contract-kit.workers.dev"
+          aria-label="Cloudflare Worker base URL"
+        />
+      </div>
+      <div class="mode-options">
+        <label>
+          <input id="liveValidate" type="checkbox" checked />
+          Live validate on edit (local mode)
+        </label>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <span>JSON Schema</span>
+          <div class="card-actions">
+            <button id="formatSchemaBtn" type="button">Format JSON</button>
+          </div>
+        </div>
+        <textarea id="schemaInput" spellcheck="false" aria-label="JSON Schema editor"></textarea>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <span>Payload Data</span>
+          <div class="card-actions">
+            <button id="formatDataBtn" type="button">Format JSON</button>
+          </div>
+        </div>
+        <textarea id="dataInput" spellcheck="false" aria-label="Payload JSON editor"></textarea>
+      </section>
+    </div>
+
+    <div id="statusBanner" class="status-banner" role="status" aria-live="polite">
+      <div>
+        <span id="statusBadge" class="badge">READY</span>
+        <span id="statusText" style="margin-left: 0.6rem; font-weight: 600;">Ready to validate</span>
+      </div>
+      <div id="statusMeta" class="meta"></div>
+    </div>
+
+    <section class="card">
+      <div class="card-header">
+        <span>Validation Errors</span>
+        <span id="errorCountMeta" class="meta">0 errors</span>
+      </div>
+      <div id="errorsContainer"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <span>Equivalent Worker API Request (<code>POST /validate</code>)</span>
+        <div class="card-actions">
+          <button id="copyCurlBtn" type="button">Copy curl</button>
+        </div>
+      </div>
+      <pre id="curlPreview" class="curl-box"></pre>
+    </section>
+  </main>
+
+  <script type="module">
+    import { validate } from "./validator.mjs";
+
+    const PRESETS = {
+      user: {
+        schema: {
+          type: "object",
+          required: ["id", "email", "role", "age"],
+          additionalProperties: false,
+          properties: {
+            id: { type: "string", format: "uuid" },
+            email: { type: "string", format: "email" },
+            website: { type: "string", format: "uri" },
+            role: { enum: ["admin", "maintainer", "viewer"] },
+            age: { type: "integer", minimum: 13, maximum: 130 },
+            handle: { type: "string", minLength: 2, maxLength: 24, pattern: "^[a-z0-9_-]+$" },
+            tags: {
+              type: "array",
+              minItems: 1,
+              maxItems: 5,
+              items: { type: "string", minLength: 1 }
+            }
+          }
+        },
+        data: {
+          id: "550e8400-e29b-41d4-a716-446655440000",
+          email: "kai@moonlightlabs.dev",
+          website: "https://github.com/TheMoonlightLabs",
+          role: "maintainer",
+          age: 28,
+          handle: "kai-edge",
+          tags: ["workers", "schemas"]
+        }
+      },
+      webhook: {
+        schema: {
+          type: "object",
+          required: ["eventId", "type", "createdAt", "payload"],
+          additionalProperties: false,
+          properties: {
+            eventId: { type: "string", format: "uuid" },
+            type: { const: "deployment.completed" },
+            createdAt: { type: "string", format: "date-time" },
+            payload: {
+              type: "object",
+              required: ["service", "url"],
+              properties: {
+                service: { type: "string", minLength: 1 },
+                url: { type: "string", format: "uri" },
+                latencyMs: { type: "number", minimum: 0 }
+              }
+            }
+          }
+        },
+        data: {
+          eventId: "123e4567-e89b-12d3-a456-426614174000",
+          type: "deployment.completed",
+          createdAt: "2026-04-01T14:30:00Z",
+          payload: {
+            service: "edge-contract-kit",
+            url: "https://edge-contract-kit.moonlightlabs.workers.dev/health",
+            latencyMs: 12.4
+          }
+        }
+      },
+      order: {
+        schema: {
+          type: "object",
+          required: ["orderId", "items"],
+          properties: {
+            orderId: { type: "string", pattern: "^ORD-[0-9]{4}$" },
+            items: {
+              type: "array",
+              minItems: 1,
+              items: {
+                type: "object",
+                required: ["sku", "qty", "unitPrice"],
+                additionalProperties: false,
+                properties: {
+                  sku: { type: "string", minLength: 3 },
+                  qty: { type: "integer", minimum: 1, maximum: 100 },
+                  unitPrice: { type: "number", minimum: 0 }
+                }
+              }
+            }
+          }
+        },
+        data: {
+          orderId: "ORD-1024",
+          items: [
+            { sku: "EDGE-01", qty: 2, unitPrice: 19.5 },
+            { sku: "KIT-99", qty: 0, unitPrice: -5 }
+          ]
+        }
+      },
+      notification: {
+        schema: {
+          type: "object",
+          required: ["channel", "target"],
+          oneOf: [
+            {
+              properties: {
+                channel: { const: "email" },
+                target: { type: "string", format: "email" }
+              }
+            },
+            {
+              properties: {
+                channel: { const: "webhook" },
+                target: { type: "string", format: "uri" }
+              }
+            }
+          ]
+        },
+        data: {
+          channel: "email",
+          target: "alerts@moonlightlabs.dev"
+        }
+      }
+    };
+
+    const presetSelect = document.getElementById("presetSelect");
+    const schemaInput = document.getElementById("schemaInput");
+    const dataInput = document.getElementById("dataInput");
+    const workerUrlInput = document.getElementById("workerUrl");
+    const liveValidateCheckbox = document.getElementById("liveValidate");
+    const validateBtn = document.getElementById("validateBtn");
+    const formatSchemaBtn = document.getElementById("formatSchemaBtn");
+    const formatDataBtn = document.getElementById("formatDataBtn");
+    const copyCurlBtn = document.getElementById("copyCurlBtn");
+    const statusBanner = document.getElementById("statusBanner");
+    const statusBadge = document.getElementById("statusBadge");
+    const statusText = document.getElementById("statusText");
+    const statusMeta = document.getElementById("statusMeta");
+    const errorCountMeta = document.getElementById("errorCountMeta");
+    const errorsContainer = document.getElementById("errorsContainer");
+    const curlPreview = document.getElementById("curlPreview");
+
+    function getMode() {
+      return document.querySelector('input[name="mode"]:checked').value;
+    }
+
+    function renderErrors(errors) {
+      errorsContainer.replaceChildren();
+      errorCountMeta.textContent = `${errors.length} ${errors.length === 1 ? "error" : "errors"}`;
+
+      if (errors.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = "No validation errors. Payload satisfies all schema constraints.";
+        errorsContainer.appendChild(empty);
+        return;
+      }
+
+      const table = document.createElement("table");
+      const thead = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      for (const title of ["Path", "Keyword", "Message"]) {
+        const th = document.createElement("th");
+        th.textContent = title;
+        headerRow.appendChild(th);
+      }
+      thead.appendChild(headerRow);
+      table.appendChild(thead);
+
+      const tbody = document.createElement("tbody");
+      for (const err of errors) {
+        const tr = document.createElement("tr");
+
+        const tdPath = document.createElement("td");
+        tdPath.className = "mono";
+        tdPath.textContent = err.path;
+
+        const tdKeyword = document.createElement("td");
+        tdKeyword.className = "kw";
+        tdKeyword.textContent = err.keyword;
+
+        const tdMessage = document.createElement("td");
+        tdMessage.textContent = err.message;
+
+        tr.append(tdPath, tdKeyword, tdMessage);
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      errorsContainer.appendChild(table);
+    }
+
+    function updateBanner(valid, text, metaText) {
+      statusBanner.classList.remove("valid", "invalid");
+      statusBadge.classList.remove("ok", "err");
+
+      if (valid) {
+        statusBanner.classList.add("valid");
+        statusBadge.classList.add("ok");
+        statusBadge.textContent = "VALID";
+      } else {
+        statusBanner.classList.add("invalid");
+        statusBadge.classList.add("err");
+        statusBadge.textContent = "INVALID";
+      }
+      statusText.textContent = text;
+      statusMeta.textContent = metaText;
+    }
+
+    function updateCurlPreview() {
+      const base = (workerUrlInput.value.trim() || "https://edge-contract-kit.workers.dev").replace(/\/+$/, "");
+      try {
+        const schema = JSON.parse(schemaInput.value);
+        const data = JSON.parse(dataInput.value);
+        const body = JSON.stringify({ schema, data });
+        curlPreview.textContent = `curl -sS -X POST "${base}/validate" \\\n  -H "Content-Type: application/json" \\\n  -d '${body.replace(/'/g, "'\\''")}'`;
+      } catch {
+        curlPreview.textContent = "# Fix JSON syntax errors above to generate curl command";
+      }
+    }
+
+    async function runValidation() {
+      updateCurlPreview();
+
+      let schema;
+      let data;
+      try {
+        schema = JSON.parse(schemaInput.value);
+      } catch (err) {
+        updateBanner(false, `Schema JSON syntax error: ${err.message}`, "parse");
+        renderErrors([{ path: "/", keyword: "json", message: `Schema parse error: ${err.message}` }]);
+        return;
+      }
+
+      try {
+        data = JSON.parse(dataInput.value);
+      } catch (err) {
+        updateBanner(false, `Payload JSON syntax error: ${err.message}`, "parse");
+        renderErrors([{ path: "/", keyword: "json", message: `Payload parse error: ${err.message}` }]);
+        return;
+      }
+
+      const mode = getMode();
+      if (mode === "local") {
+        const t0 = performance.now();
+        try {
+          const result = validate(schema, data);
+          const elapsed = (performance.now() - t0).toFixed(2);
+          updateBanner(
+            result.valid,
+            result.valid ? "Payload matches schema" : `Validation failed (${result.errors.length} issue${result.errors.length === 1 ? "" : "s"})`,
+            `local · ${elapsed} ms`
+          );
+          renderErrors(result.errors);
+        } catch (err) {
+          updateBanner(false, `Invalid schema: ${err.message}`, "schema-error");
+          renderErrors([{ path: "/", keyword: "schema", message: err.message }]);
+        }
+        return;
+      }
+
+      const base = workerUrlInput.value.trim().replace(/\/+$/, "");
+      if (!base) {
+        updateBanner(false, "Enter a Cloudflare Worker URL to run remote validation", "remote");
+        return;
+      }
+
+      const t0 = performance.now();
+      try {
+        const res = await fetch(`${base}/validate`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ schema, data })
+        });
+        const elapsed = (performance.now() - t0).toFixed(1);
+        const json = await res.json();
+        if (!res.ok) {
+          updateBanner(false, `Worker returned HTTP ${res.status}: ${json.error || "Error"}`, `remote · ${elapsed} ms`);
+          renderErrors([{ path: "/", keyword: `http-${res.status}`, message: json.error || "Request failed" }]);
+          return;
+        }
+        updateBanner(
+          Boolean(json.valid),
+          json.valid ? "Worker validated payload as valid" : `Worker reported ${json.errors.length} error(s)`,
+          `HTTP ${res.status} · ${elapsed} ms`
+        );
+        renderErrors(Array.isArray(json.errors) ? json.errors : []);
+      } catch (err) {
+        updateBanner(false, `Network error: ${err.message}`, "remote");
+        renderErrors([{ path: "/", keyword: "network", message: err.message }]);
+      }
+    }
+
+    function loadPreset(name) {
+      const preset = PRESETS[name];
+      if (!preset) return;
+      schemaInput.value = JSON.stringify(preset.schema, null, 2);
+      dataInput.value = JSON.stringify(preset.data, null, 2);
+      runValidation();
+    }
+
+    function formatTextarea(textarea) {
+      try {
+        const parsed = JSON.parse(textarea.value);
+        textarea.value = JSON.stringify(parsed, null, 2);
+        runValidation();
+      } catch {
+        runValidation();
+      }
+    }
+
+    presetSelect.addEventListener("change", () => loadPreset(presetSelect.value));
+    validateBtn.addEventListener("click", runValidation);
+    formatSchemaBtn.addEventListener("click", () => formatTextarea(schemaInput));
+    formatDataBtn.addEventListener("click", () => formatTextarea(dataInput));
+    workerUrlInput.addEventListener("input", updateCurlPreview);
+
+    copyCurlBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(curlPreview.textContent);
+        copyCurlBtn.textContent = "Copied!";
+        setTimeout(() => {
+          copyCurlBtn.textContent = "Copy curl";
+        }, 1200);
+      } catch {
+        copyCurlBtn.textContent = "Copy failed";
+      }
+    });
+
+    for (const el of [schemaInput, dataInput]) {
+      el.addEventListener("input", () => {
+        if (getMode() === "local" && liveValidateCheckbox.checked) {
+          runValidation();
+        } else {
+          updateCurlPreview();
+        }
+      });
+    }
+
+    loadPreset("user");
+  </script>
+</body>
+</html>
